@@ -102,16 +102,28 @@ public class AuthController {
 
     @PostMapping(UrlPaths.LOGOUT)
     public String logout(HttpServletRequest request, HttpServletResponse response) {
+        System.out.println("Начало метода logout");
         UserDTO userDTO = (UserDTO) request.getSession().getAttribute("userDTO");
         if (userDTO != null) {
             authService.deleteSession(userDTO);
         }
         request.getSession().invalidate();
 
-        Cookie cookie = new Cookie("USER", null);
-        cookie.setMaxAge(0);
-        response.addCookie(cookie);
+        Cookie userCookie = new Cookie("USER_ID", null);
+        userCookie.setMaxAge(0);
+        userCookie.setPath("/");
+        response.addCookie(userCookie);
 
+        Cookie sessionCookie = new Cookie("SESSION_ID", null);
+        sessionCookie.setMaxAge(0);
+        sessionCookie.setPath("/");
+        response.addCookie(sessionCookie);
+
+        return "redirect:" + UrlPaths.AUTH + UrlPaths.LOGIN;
+    }
+
+    @GetMapping(UrlPaths.LOGOUT)
+    public String logoutGet() {
         return "redirect:" + UrlPaths.AUTH + UrlPaths.LOGIN;
     }
 

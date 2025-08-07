@@ -2,6 +2,7 @@ package com.tkachev.weathertracker.services;
 
 import com.tkachev.weathertracker.dto.FindResponseDTO;
 import com.tkachev.weathertracker.dto.WeatherResponseDTO;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -15,11 +16,17 @@ public class OpenWeatherService {
     private final WebClient webClient;
     private final String API_KEY;
 
+    @Autowired
     public OpenWeatherService(@Value("${openweather.api.key}") String apiKey) {
         this.API_KEY = apiKey;
         this.webClient = WebClient.builder()
                 .baseUrl("https://api.openweathermap.org/data/2.5")
                 .build();
+    }
+
+    public OpenWeatherService( @Value("${openweather.api.key}") String apiKey, WebClient webClient) {
+        this.API_KEY = apiKey;
+        this.webClient = webClient;
     }
 
     @Cacheable(value = "weather", key = "#city")

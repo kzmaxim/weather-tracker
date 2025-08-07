@@ -125,6 +125,7 @@ public class AuthService {
             List<Session> sessions = sessionRepository.findAllByUser(user);
             sessionRepository.deleteAll(sessions);
             user.getSessions().clear();
+            return;
         }
         throw new UserNotFoundException();
     }

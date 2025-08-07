@@ -1,10 +1,7 @@
 package com.tkachev.weathertracker.services;
 
 import com.tkachev.weathertracker.dto.UserDTO;
-import com.tkachev.weathertracker.entities.User;
-import com.tkachev.weathertracker.repositories.UserRepository;
 import com.tkachev.weathertracker.util.PasswordUtil;
-import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -12,7 +9,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;

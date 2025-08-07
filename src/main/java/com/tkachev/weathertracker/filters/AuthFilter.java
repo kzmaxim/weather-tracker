@@ -31,6 +31,11 @@ public class AuthFilter implements Filter {
         String userId = null;
         String sessionId = null;
 
+        if (isLogoutPath(requestURI)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         if (cookies != null) {
             for (Cookie cookie : cookies) {
                 if ("USER_ID".equals(cookie.getName())) {
@@ -65,6 +70,10 @@ public class AuthFilter implements Filter {
         }
 
         response.sendRedirect(UrlPaths.AUTH + UrlPaths.LOGIN);
+    }
+
+    private boolean isLogoutPath(String path) {
+        return path.equals(UrlPaths.AUTH + UrlPaths.LOGOUT);
     }
 
     private boolean isPublicPath(String path) {
