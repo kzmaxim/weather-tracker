@@ -28,6 +28,11 @@ public class AuthController {
     private final UserValidator userValidator;
 
 
+    @GetMapping(UrlPaths.AUTH)
+    public String auth() {
+        return "redirect:" + UrlPaths.AUTH + UrlPaths.LOGIN;
+    }
+
     @GetMapping(UrlPaths.LOGIN)
     public String login(@ModelAttribute UserDTO userDTO, Model model) {
         model.addAttribute("userDTO", userDTO);

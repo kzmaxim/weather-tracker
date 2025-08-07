@@ -23,7 +23,11 @@
     </div>
     <button type="submit" class="btn btn-primary">Submit</button>
 </form>
-
+<div th:if="${error != null and !error.isEmpty()}">
+    <div th:each="err : ${error}" class="text-danger">
+        <p th:text="${err}"></p>
+    </div>
+</div>
 <p><a th:href="@{/auth/login}">Уже есть аккаунт? Войти</a></p>
 
 
