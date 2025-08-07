@@ -10,4 +10,7 @@ import java.util.List;
 public class WeatherResponseDTO {
     private String name;
     private List<WeatherDTO> weather;
+    private CoordinatesDTO coord;
+    private CountryDTO sys;
+    private TemperatureDTO main;
 }

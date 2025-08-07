@@ -28,7 +28,7 @@
 <form th:fragment="search" th:method="get" th:action="@{/search}" class="container mt-5">
     <div class="mb-3">
         <label for="inputLocation" class="form-label">Search</label>
-        <input type="text" id="inputLocation" class="form-control" aria-describedby="locationHelpBlock">
+        <input name="location" type="text" id="inputLocation" class="form-control" aria-describedby="locationHelpBlock">
     </div>
     <button type="submit" class="btn btn-primary">Submit</button>
 </form>

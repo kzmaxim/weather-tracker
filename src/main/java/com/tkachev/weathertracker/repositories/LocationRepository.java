@@ -12,4 +12,6 @@ import java.util.Optional;
 @Repository
 public interface LocationRepository extends JpaRepository<Location, Integer> {
     List<Location> findAllByUser(@NotNull(message = "User should not be null") User user);
+    List<Location> findAllByUserLogin(String login);
+    Optional<Location> findByNameAndUser(String name, User user);
 }

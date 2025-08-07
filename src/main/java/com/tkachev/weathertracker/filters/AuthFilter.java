@@ -1,5 +1,6 @@
 package com.tkachev.weathertracker.filters;
 
+import com.tkachev.weathertracker.entities.User;
 import com.tkachev.weathertracker.services.AuthService;
 import com.tkachev.weathertracker.dto.UserDTO;
 import com.tkachev.weathertracker.util.Roles;
@@ -27,12 +28,19 @@ public class AuthFilter implements Filter {
         HttpServletRequest request = (HttpServletRequest)servletRequest;
         String requestURI = request.getRequestURI();
         Cookie[] cookies = request.getCookies();
-        String login = null;
+        String userId = null;
+        String sessionId = null;
 
         if (cookies != null) {
             for (Cookie cookie : cookies) {
-                if (cookie.getName() != null && cookie.getName().equals("USER")) {
-                    login = (String)cookie.getValue();
+                if ("USER_ID".equals(cookie.getName())) {
+                    userId = cookie.getValue();
+                }
+                if ("SESSION_ID".equals(cookie.getName())) {
+                    sessionId = cookie.getValue();
+                }
+                if (request.getAttribute("userDTO") == null ) {
+                    authService.findByLogin(userId).ifPresent(userDTO -> request.setAttribute("userDTO", userDTO));
                 }
             }
         }
@@ -41,16 +49,14 @@ public class AuthFilter implements Filter {
         boolean isAuthenticated = (session != null) && session.getAttribute("userDTO") != null;
 
         if (isPublicPath(requestURI)) {
-            if (!isAuthenticated && login != null) {
-                Optional<UserDTO> userDTO = authService.findByLogin(login);
+            if (!isAuthenticated && userId != null && sessionId != null) {
+                Optional<UserDTO> userDTO = authService.findByLogin(userId);
                 if (userDTO.isPresent()) {
-                    session = request.getSession(true);
-                    session.setAttribute("userDTO", userDTO.get());
-                    session.setAttribute("role", Roles.USER);
+                    authService.setSessionForUser(userDTO.get());
+                    request.getSession(true).setAttribute("userDTO", userDTO.get());
                 }
             }
-
-            filterChain.doFilter(request, response); // Пропускаем дальше
+            filterChain.doFilter(request, response);
             return;
         }
         if (isAuthenticated) {
@@ -59,9 +65,6 @@ public class AuthFilter implements Filter {
         }
 
         response.sendRedirect(UrlPaths.AUTH + UrlPaths.LOGIN);
-
-
-
     }
 
     private boolean isPublicPath(String path) {

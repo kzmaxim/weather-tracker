@@ -1,23 +1,21 @@
 package com.tkachev.weathertracker.controllers;
 
+import com.tkachev.weathertracker.entities.User;
+import com.tkachev.weathertracker.exceptions.UserNotFoundException;
 import com.tkachev.weathertracker.services.AuthService;
 import com.tkachev.weathertracker.dto.UserDTO;
-import com.tkachev.weathertracker.util.Roles;
 import com.tkachev.weathertracker.util.UrlPaths;
 import com.tkachev.weathertracker.util.UserValidator;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
 
@@ -41,7 +39,7 @@ public class AuthController {
         model.addAttribute("userDTO", userDTO);
         return "auth/registration";
     }
-    
+
     @PostMapping(UrlPaths.LOGIN)
     public String login(@ModelAttribute @Valid UserDTO userDTO, BindingResult bindingResult, Model model,
                         HttpServletRequest request, HttpServletResponse response) {
@@ -55,16 +53,11 @@ public class AuthController {
             return UrlPaths.AUTH + UrlPaths.LOGIN;
         }
 
-        HttpSession session = request.getSession(true);
-        session.setAttribute("userDTO", user.get());
-        session.setAttribute("role", Roles.USER);
+        createCookieAndSession(userDTO, response);
 
-        Cookie cookie = new Cookie("USER", user.get().getLogin());
-        cookie.setMaxAge(3600);
-        response.addCookie(cookie);
+        request.getSession(true).setAttribute("userDTO", user.get());
 
         return "redirect:/";
-
     }
 
     @PostMapping(UrlPaths.REGISTRATION)
@@ -76,21 +69,43 @@ public class AuthController {
             return UrlPaths.AUTH + UrlPaths.REGISTRATION;
         }
 
-        authService.createUser(userDTO);
+        createCookieAndSessionAndUser(userDTO, response);
 
-        HttpSession session = request.getSession(true);
-        session.setAttribute("userDTO", userDTO);
-        session.setAttribute("role", Roles.USER);
-
-        Cookie cookie = new Cookie("USER", userDTO.getLogin());
-        cookie.setMaxAge(3600);
-        response.addCookie(cookie);
 
         return "redirect:" + UrlPaths.AUTH + UrlPaths.LOGIN;
     }
 
+    private void createCookieAndSessionAndUser(@ModelAttribute @Valid UserDTO userDTO, HttpServletResponse response) {
+        User userWithSession = authService.createUserWithSession(userDTO);
+
+        createCookie(response, userWithSession);
+    }
+    private void createCookieAndSession(@ModelAttribute @Valid UserDTO userDTO, HttpServletResponse response) {
+        Optional<UserDTO> userDTOfromDB = authService.findByLogin(userDTO.getLogin());
+        if (userDTOfromDB.isEmpty()) {
+            return;
+        }
+        User userWithSession = authService.setSessionForUser(userDTOfromDB.get());
+
+        createCookie(response, userWithSession);
+    }
+
+    private void createCookie(HttpServletResponse response, User userWithSession) {
+        Cookie sessionCookie = new Cookie("SESSION_ID", userWithSession.getSessions().get(userWithSession.getSessions().size() - 1).getId().toString());
+        sessionCookie.setMaxAge(3600);
+        response.addCookie(sessionCookie);
+
+        Cookie userCookie = new Cookie("USER_ID", String.valueOf(userWithSession.getId()));
+        userCookie.setMaxAge(3600);
+        response.addCookie(userCookie);
+    }
+
     @PostMapping(UrlPaths.LOGOUT)
     public String logout(HttpServletRequest request, HttpServletResponse response) {
+        UserDTO userDTO = (UserDTO) request.getSession().getAttribute("userDTO");
+        if (userDTO != null) {
+            authService.deleteSession(userDTO);
+        }
         request.getSession().invalidate();
 
         Cookie cookie = new Cookie("USER", null);
@@ -98,6 +113,13 @@ public class AuthController {
         response.addCookie(cookie);
 
         return "redirect:" + UrlPaths.AUTH + UrlPaths.LOGIN;
+    }
+
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public String handleUserNotFoundException(UserNotFoundException e, RedirectAttributes redirectAttributes, HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", e.getMessage());
+        return "redirect:" + request.getRequestURI();
     }
 
 }

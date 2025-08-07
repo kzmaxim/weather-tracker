@@ -32,7 +32,7 @@ public class OpenWeatherService {
                 .block();
     }
 
-    @Cacheable(value = "weather", key = "#city")
+    @Cacheable(value = "weather", key = "#city + ',' + #country")
     public WeatherResponseDTO getWeatherByCityAndCountry(String city, String country) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder

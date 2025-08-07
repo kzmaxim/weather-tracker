@@ -2,13 +2,17 @@ package com.tkachev.weathertracker.entities;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.util.List;
 
 @Getter
 @Setter
+@EqualsAndHashCode
+@ToString
 @Entity
 @Table(name="users")
 public class User {
@@ -27,4 +31,11 @@ public class User {
 
     @OneToMany(mappedBy = "user")
     private List<Session> sessions;
+
+    public void addSession(Session session) {
+        if (session != null) {
+            session.setUser(this);
+            this.sessions.add(session);
+        }
+    }
 }
