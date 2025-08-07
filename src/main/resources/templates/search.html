@@ -10,32 +10,36 @@
 
 
 <div class="container" >
-<div th:if="${location != null}" >
-    <div class="card" style="width: 18rem;">
-        <div class="card-body">
-            <h5 class="card-title" th:text="${location.name}">Card title</h5>
-            Weather:
-            <h5 class="card-text" th:text="${location.main.getTempInCelsius()}"></h5>
-            <div th:each="weather : ${location.weather}" >
-                <p class="card-text" th:text="${weather.main}"></p>
-                <p class="card-text" th:text="${weather.description}"></p>
+    <div th:if="${locations != null}">
+        <div class="d-flex flex-wrap gap-3">
+            <div th:each="location : ${locations}">
+                <div class="card" style="width: 18rem;">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${location.name}">Card title</h5>
+                        Weather:
+                        <h5 class="card-text" th:text="${location.main.getTempInCelsius()}"></h5>
+                        <div th:each="weather : ${location.weather}">
+                            <p class="card-text" th:text="${weather.main}"></p>
+                            <p class="card-text" th:text="${weather.description}"></p>
+                        </div>
+                        Latitude:<p class="card-text" th:text="${location.coord.lat}"></p>
+                        Longitude:<p class="card-text" th:text="${location.coord.lon}"></p>
+                        Country:<p class="card-text" th:text="${location.sys.country}"></p>
+                    </div>
+                    <form th:action="@{/search}" th:method="post">
+                        <input type="hidden" name="name" th:value="${location.name}" />
+                        <input type="hidden" name="sys.country" th:value="${location.sys.country}" />
+                        <input type="hidden" name="coord.lat" th:value="${location.coord.lat}" />
+                        <input type="hidden" name="coord.lon" th:value="${location.coord.lon}" />
+                        <button value="location" type="submit" class="btn btn-primary">Add</button>
+                    </form>
+                    <div th:if="${error != null}" class="text-danger">
+                        <p th:text="${error}"></p>
+                    </div>
+                </div>
             </div>
-            Latitude:<p class="card-text" th:text="${location.coord.lat}"></p>
-            Longitude:<p class="card-text" th:text="${location.coord.lon}"></p>
-            Country:<p class="card-text" th:text="${location.sys.country}"></p>
-        </div>
-        <form th:action="@{/search}" th:method="post">
-            <input type="hidden" name="name" th:value="${location.name}" />
-            <input type="hidden" name="sys.country" th:value="${location.sys.country}" />
-            <input type="hidden" name="coord.lat" th:value="${location.coord.lat}" />
-            <input type="hidden" name="coord.lon" th:value="${location.coord.lon}" />
-            <button value="location" type="submit" class="btn btn-primary">Add</button>
-        </form>
-        <div th:if="${error != null}" class="text-danger">
-            <p th:text="${error}"></p>
         </div>
     </div>
-</div>
 </div>
 
 

@@ -45,7 +45,7 @@ public class AuthService {
         if (userOpt.isPresent()) {
             return Optional.of(fromModelToDTO(userOpt.get()));
         }
-        throw new UserNotFoundException();
+        return Optional.empty();
     }
 
     @Transactional

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
+import java.util.List;
 
 
 @Controller
@@ -36,22 +37,22 @@ public class SearchController {
             params[i] = params[i].trim();
         }
         if (params.length == 1) {
-            WeatherResponseDTO weatherByCity = openWeatherService.getWeatherByCity(params[0]);
-            model.addAttribute("location", weatherByCity);
+            List<WeatherResponseDTO> weatherByCity = openWeatherService.getWeatherByCity(params[0]);
+            model.addAttribute("locations", weatherByCity);
         } else if (params.length == 2) {
             try {
                 double lat = Double.parseDouble(params[0]);
                 double lon = Double.parseDouble(params[1]);
-                WeatherResponseDTO weatherByCoordinates = openWeatherService.getWeatherByCoordinates(lat, lon);
-                model.addAttribute("location", weatherByCoordinates);
+                List<WeatherResponseDTO> weatherByCoordinates = openWeatherService.getWeatherByCoordinates(lat, lon);
+                model.addAttribute("locations", weatherByCoordinates);
             } catch (NumberFormatException e) {
                 // If parsing fails, treat as city and country
-                WeatherResponseDTO weatherByCityAndCountry = openWeatherService.getWeatherByCityAndCountry(params[0], params[1]);
-                model.addAttribute("location", weatherByCityAndCountry);
+                List<WeatherResponseDTO> weatherByCityAndCountry = openWeatherService.getWeatherByCityAndCountry(params[0], params[1]);
+                model.addAttribute("locations", weatherByCityAndCountry);
             }
         } else if (params.length == 3) {
-            WeatherResponseDTO weatherByCityAndStateAndCountry = openWeatherService.getWeatherByCityAndStateAndCountry(params[0], params[1], params[2]);
-            model.addAttribute("location", weatherByCityAndStateAndCountry);
+            List<WeatherResponseDTO> weatherByCityAndStateAndCountry = openWeatherService.getWeatherByCityAndStateAndCountry(params[0], params[1], params[2]);
+            model.addAttribute("locations", weatherByCityAndStateAndCountry);
         } else {
             model.addAttribute("error", "Invalid search query");
         }

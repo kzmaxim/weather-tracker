@@ -1,10 +1,13 @@
 package com.tkachev.weathertracker.services;
 
+import com.tkachev.weathertracker.dto.FindResponseDTO;
 import com.tkachev.weathertracker.dto.WeatherResponseDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.List;
 
 @Service
 public class OpenWeatherService {
@@ -20,55 +23,59 @@ public class OpenWeatherService {
     }
 
     @Cacheable(value = "weather", key = "#city")
-    public WeatherResponseDTO getWeatherByCity(String city) {
-        return webClient.get()
+    public List<WeatherResponseDTO> getWeatherByCity(String city) {
+        FindResponseDTO response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/weather")
+                        .path("/find")
                         .queryParam("q", city)
                         .queryParam("appid", API_KEY)
                         .build())
                 .retrieve()
-                .bodyToMono(WeatherResponseDTO.class)
+                .bodyToMono(FindResponseDTO.class)
                 .block();
+        return response != null ? response.getList() : List.of();
     }
 
     @Cacheable(value = "weather", key = "#city + ',' + #country")
-    public WeatherResponseDTO getWeatherByCityAndCountry(String city, String country) {
-        return webClient.get()
+    public List<WeatherResponseDTO> getWeatherByCityAndCountry(String city, String country) {
+        FindResponseDTO response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/weather")
+                        .path("/find")
                         .queryParam("q", city + "," + country)
                         .queryParam("appid", API_KEY)
                         .build())
                 .retrieve()
-                .bodyToMono(WeatherResponseDTO.class)
+                .bodyToMono(FindResponseDTO.class)
                 .block();
+        return response != null ? response.getList() : List.of();
     }
 
     @Cacheable(value = "weather", key = "#city")
-    public WeatherResponseDTO getWeatherByCityAndStateAndCountry(String city, String state, String country) {
-        return webClient.get()
+    public List<WeatherResponseDTO> getWeatherByCityAndStateAndCountry(String city, String state, String country) {
+        FindResponseDTO response =  webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/weather")
+                        .path("/find")
                         .queryParam("q", city + "," + state + "," + country)
                         .queryParam("appid", API_KEY)
                         .build())
                 .retrieve()
-                .bodyToMono(WeatherResponseDTO.class)
+                .bodyToMono(FindResponseDTO.class)
                 .block();
+        return response != null ? response.getList() : List.of();
     }
 
-    @Cacheable(value = "weather", key = "#city")
-    public WeatherResponseDTO getWeatherByCoordinates(double latitude, double longitude) {
-        return webClient.get()
+    @Cacheable(value = "weather", key = "'lat=' + #lat + ',lon=' + #lon")
+    public List<WeatherResponseDTO> getWeatherByCoordinates(double latitude, double longitude) {
+        FindResponseDTO response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/weather")
+                        .path("/find")
                         .queryParam("lat", latitude)
                         .queryParam("lon", longitude)
                         .queryParam("appid", API_KEY)
                         .build())
                 .retrieve()
-                .bodyToMono(WeatherResponseDTO.class)
+                .bodyToMono(FindResponseDTO.class)
                 .block();
+        return response != null ? response.getList() : List.of();
     }
 }
