@@ -15,7 +15,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Arrays;
 import java.util.List;
 
 
@@ -99,9 +98,9 @@ public class SearchController {
         return "redirect:/search?location=" + request.getParameter("name");
     }
 
-    //TODO:
-    // добавить исключения на каждую ситуацию и обработку ошибок в контроллере:
-    // 1. Просмотреть исключения в AuthController
-    // 2. Просмотреть исключения в HomeController
+    @ExceptionHandler(Exception.class)
+    public String handleException(Exception e, RedirectAttributes redirectAttributes, HttpServletRequest request) {
+        return "redirect:/error";
+    }
 
 }

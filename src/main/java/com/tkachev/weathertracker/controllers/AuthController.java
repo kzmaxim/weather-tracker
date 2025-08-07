@@ -122,4 +122,9 @@ public class AuthController {
         return "redirect:" + request.getRequestURI();
     }
 
+    @ExceptionHandler(Exception.class)
+    public String handleException(Exception e, RedirectAttributes redirectAttributes, HttpServletRequest request) {
+        return "redirect:/error";
+    }
+
 }
